@@ -57,7 +57,7 @@
       const products = await response.json();
       productRows.replaceChildren(...products.map(product => {
         const row = document.createElement('tr');
-        row.innerHTML = `<td>${product.id}</td><td>${product.name}</td><td>$${product.price.toFixed(2)}</td><td>${product.quality}</td>`;
+        row.innerHTML = `<td>${product.id}</td><td>${product.name}</td><td>₹${product.price.toFixed(2)}</td><td>${product.quality}</td>`;
         const actions = document.createElement('td');
         const deleteButton = document.createElement('button');
         deleteButton.className = 'delete';
