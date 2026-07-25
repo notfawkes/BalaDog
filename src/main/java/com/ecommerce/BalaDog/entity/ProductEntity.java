@@ -1,12 +1,26 @@
 package com.ecommerce.BalaDog.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "products")
 public class ProductEntity {
     public ProductEntity(){
     }
 
+    @Id
     private int id;
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
     private double price;
+
+    @Column(nullable = false)
     private int quality;
 
     public ProductEntity(int id, String name, double price, int quality) {

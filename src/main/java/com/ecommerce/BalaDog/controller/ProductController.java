@@ -58,6 +58,9 @@ public class ProductController {
     // Delete Product
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProduct(@PathVariable int id) {
-        return ResponseEntity.ok(productService.deleteProduct(id));
+        if (!productService.deleteProduct(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok("Product deleted");
     }
 }

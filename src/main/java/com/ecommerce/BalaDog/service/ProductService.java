@@ -2,81 +2,64 @@ package com.ecommerce.BalaDog.service;
 
 import com.ecommerce.BalaDog.dto.ProductDTO;
 import com.ecommerce.BalaDog.entity.ProductEntity;
+import com.ecommerce.BalaDog.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductService {
-    //Dummy Data
-    private final List<ProductEntity> productList = new ArrayList<>();
+    private final ProductRepository productRepository;
+
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
 
     public ProductDTO addProduct(ProductDTO dto){
-        ProductEntity entity = new ProductEntity();
-        entity.setId(dto.getId());
-        entity.setName(dto.getName());
-        entity.setPrice(dto.getPrice());
-        entity.setQuality(dto.getQuality());
-        productList.add(entity);
-        return dto;
+        return toDto(productRepository.save(toEntity(dto)));
     }
 
     public List<ProductDTO> getAllProducts(){
-        List<ProductDTO> dtoList = new ArrayList<>();
-        for(ProductEntity entity:productList){
-            ProductDTO dto = new ProductDTO();
-            dto.setId(entity.getId());
-            dto.setName(entity.getName());
-            dto.setPrice(entity.getPrice());
-            dto.setQuality(entity.getQuality());
-            dtoList.add(dto);
-        }
-        return dtoList;
+        return productRepository.findAll().stream().map(this::toDto).toList();
     }
 
 
     public ProductDTO getProductById(int id) {
-        for (ProductEntity entity : productList) {
-            if (entity.getId() == id) {
-                ProductDTO dto = new ProductDTO();
-                dto.setId(entity.getId());
-                dto.setName(entity.getName());
-                dto.setPrice(entity.getPrice());
-                dto.setQuality(entity.getQuality());
-                return dto;
-            }
-        }
-        return null;
+        return productRepository.findById(id).map(this::toDto).orElse(null);
     }
 
     public ProductDTO updateProduct(int id, ProductDTO dto){
-        for(ProductEntity entity : productList){
-            if(entity.getId() == id){
-                entity.setName(dto.getName());
-                entity.setPrice(dto.getPrice());
-                entity.setQuality(dto.getQuality());
-
-                ProductDTO updated = new ProductDTO();
-                updated.setId(entity.getId());
-                updated.setName(entity.getName());
-                updated.setPrice(entity.getPrice());
-                updated.setQuality(entity.getQuality());
-
-                return updated;
-            }
+        Optional<ProductEntity> product = productRepository.findById(id);
+        if (product.isEmpty()) {
+            return null;
         }
-        return null;
+
+        ProductEntity entity = product.get();
+        entity.setName(dto.getName());
+        entity.setPrice(dto.getPrice());
+        entity.setQuality(dto.getQuality());
+        return toDto(productRepository.save(entity));
     }
 
-    public String deleteProduct(int id){
-        for(ProductEntity entity:productList){
-            if(entity.getId()==id){
-                productList.remove(entity);
-                return "Product deleted";
-            }
+    public boolean deleteProduct(int id){
+        if (!productRepository.existsById(id)) {
+            return false;
         }
-        return "Product deleted";
+        productRepository.deleteById(id);
+        return true;
     }
 
+    private ProductEntity toEntity(ProductDTO dto) {
+        return new ProductEntity(dto.getId(), dto.getName(), dto.getPrice(), dto.getQuality());
+    }
+
+    private ProductDTO toDto(ProductEntity entity) {
+        ProductDTO dto = new ProductDTO();
+        dto.setId(entity.getId());
+        dto.setName(entity.getName());
+        dto.setPrice(entity.getPrice());
+        dto.setQuality(entity.getQuality());
+        return dto;
+    }
 }
