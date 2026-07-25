@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BalaDog Products</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color: #1f2937; background: #f6f8fb; }
+    body { margin: 0; padding: 2rem; }
+    main { max-width: 760px; margin: auto; }
+    h1 { margin-bottom: .25rem; }
+    .subtitle { color: #6b7280; margin-top: 0; }
+    section { background: white; border-radius: 10px; padding: 1.25rem; margin-top: 1.25rem; box-shadow: 0 2px 10px #0000000d; }
+    form { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: .75rem; }
+    input, button { padding: .65rem; border-radius: 6px; border: 1px solid #d1d5db; font: inherit; }
+    button { border: 0; background: #2563eb; color: white; cursor: pointer; }
+    button.delete { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .75rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    #message { min-height: 1.2rem; color: #b91c1c; }
+    @media (max-width: 650px) { form { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BalaDog Products</h1>
+    <p class="subtitle">Manage products stored in the H2 database.</p>
+
+    <section>
+      <h2>Add product</h2>
+      <form id="product-form">
+        <input id="id" type="number" min="1" placeholder="ID" required>
+        <input id="name" placeholder="Name" required>
+        <input id="price" type="number" min="0" step="0.01" placeholder="Price" required>
+        <input id="quality" type="number" min="0" placeholder="Quantity" required>
+        <button type="submit">Add</button>
+      </form>
+      <p id="message"></p>
+    </section>
+
+    <section>
+      <h2>Products</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Quantity</th><th></th></tr></thead>
+        <tbody id="products"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const productRows = document.getElementById('products');
+    const message = document.getElementById('message');
+    const form = document.getElementById('product-form');
+
+    async function loadProducts() {
+      const response = await fetch('/products');
+      const products = await response.json();
+      productRows.replaceChildren(...products.map(product => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${product.id}</td><td>${product.name}</td><td>$${product.price.toFixed(2)}</td><td>${product.quality}</td>`;
+        const actions = document.createElement('td');
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'delete';
+        deleteButton.textContent = 'Delete';
+        deleteButton.onclick = async () => {
+          await fetch(`/products/${product.id}`, { method: 'DELETE' });
+          loadProducts();
+        };
+        actions.append(deleteButton);
+        row.append(actions);
+        return row;
+      }));
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      message.textContent = '';
+      const product = {
+        id: Number(document.getElementById('id').value),
+        name: document.getElementById('name').value,
+        price: Number(document.getElementById('price').value),
+        quality: Number(document.getElementById('quality').value)
+      };
+      const response = await fetch('/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(product)
+      });
+      if (!response.ok) {
+        message.textContent = 'Could not add the product. Use a unique ID.';
+        return;
+      }
+      form.reset();
+      loadProducts();
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
